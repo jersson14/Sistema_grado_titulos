@@ -307,6 +307,14 @@
                                                         <label style="font-size:small; font-weight: 600; color: #444;">Fecha de egreso <b style="color:red">(*)</b>:</label>
                                                         <input type="date" class="form-control" id="txt_fecha_egres" style="height: 40px; border-radius: 8px;">
                                                     </div>
+                                                    <div class="col-3 form-group">
+                                                        <label style="font-size:small; font-weight: 600; color: #444;">Fecha inicio trámite <b style="color:red">(*)</b>:</label>
+                                                        <input type="date" class="form-control" id="txt_fecha_inicio_tra_reg">
+                                                    </div>
+                                                    <div class="col-3 form-group">
+                                                        <label style="font-size:small; font-weight: 600; color: #444;">Número de créditos <b style="color:red">(*)</b>:</label>
+                                                        <input type="number" class="form-control" id="txt_nro_credi_reg" min="0" step="1">
+                                                    </div>
                                                     <div class="col-6 form-group">
                                                         <label style="font-size:small; font-weight: 600; color: #444;">Observaciones:</label>
                                                         <textarea class="form-control" id="txt_oberva" rows="1" style="resize:none; border-radius: 8px;" placeholder="Opcional"></textarea>
@@ -670,6 +678,14 @@
                                                         <label for="" style="font-size:small;">Fecha de egreso<b style="color:red">(*)</b>:</label>
                                                         <input type="date" class="form-control" id="txt_fecha_egres_editar">
                                                     </div>
+                                                    <div class="col-3 form-group">
+                                                        <label for="" style="font-size:small;">Fecha inicio trámite<b style="color:red">(*)</b>:</label>
+                                                        <input type="date" class="form-control" id="txt_fecha_inicio_tra_editar">
+                                                    </div>
+                                                    <div class="col-3 form-group">
+                                                        <label for="" style="font-size:small;">Número de creditos<b style="color:red">(*)</b>:</label>
+                                                        <input type="number" class="form-control" id="txt_nro_credi_editar">
+                                                    </div>
                                                     <div class="col-6 form-group">
                                                         <label for="" style="font-size:small;">Observaciones (Opcional):</label>
                                                         <textarea class="form-control" id="txt_oberva_editar" rows="2" style="resize:none"></textarea>
@@ -892,14 +908,6 @@
                                                                 </select>
                                                             </div>
                                                             <div class="col-3 form-group">
-                                                                <label for="" style="font-size:small;">Fecha inicio trámite<b style="color:red">(*)</b>:</label>
-                                                                <input type="date" class="form-control" id="txt_fecha_inicio_tra_editar">
-                                                            </div>
-                                                            <div class="col-3 form-group">
-                                                                <label for="" style="font-size:small;">Número de creditos<b style="color:red">(*)</b>:</label>
-                                                                <input type="number" class="form-control" id="txt_nro_credi_editar">
-                                                            </div>
-                                                            <div class="col-3 form-group">
                                                                 <label for="" style="font-size:small;">Nro. Oficio<b style="color:red">(*)</b>:</label>
                                                                 <input type="text" class="form-control" id="txt_nro_oficio_editar">
                                                             </div>
@@ -1015,6 +1023,11 @@
                             <option value="O">ORIGINAL</option>
                             <option value="D">DUPLICADO</option>
                         </select>
+                    </div>
+                    <div class="col-12" id="aviso_datos_tramite" style="display:none">
+                        <div class="alert alert-light border" style="padding:8px 12px;font-size:small;margin-bottom:10px">
+                            <i class="fas fa-lock"></i> Fecha de inicio de trámite, créditos, matrícula y egreso vienen del registro del expediente. Para cambiarlos use el botón <b>Editar</b> del expediente.
+                        </div>
                     </div>
                     <div class="col-3 form-group">
                         <label for="" style="font-size:small;">Fecha inicio trámite<b style="color:red">(*)</b>:</label>
@@ -1822,8 +1835,6 @@
         document.getElementById('txtfechafin').value = y + "-" + m + "-" + d;
 
 
-        document.getElementById('txt_fecha_matri').value = y + "-" + m + "-" + d;
-        document.getElementById('txt_fecha_egres').value = y + "-" + m + "-" + d;
 
 
         document.getElementById('txt_fecha_cu').value = y + "-" + m + "-" + d;

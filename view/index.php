@@ -1297,6 +1297,7 @@ scratch. This page gets rid of all links and provides the needed markup only.
 <script src="../utilitario/DataTables/datatables.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script src="../js/datos_tramite.js?rev=<?php echo time(); ?>"></script>
 <script src="../js/console_registro_general_bachiller.js?rev=<?php echo time(); ?>"></script>
 <script src="../js/console_registro_general_posgrado.js?rev=<?php echo time(); ?>"></script>
 <script src="../js/console_empresa.js?rev=<?php echo time(); ?>"></script>

@@ -64,7 +64,38 @@
 
         $ruta='controller/registro_general_posgrado/documentos/'.$nombrearchivo;
     
-        $consulta = $MRGPG->Registrar_Posgrado($tipodoc,$documentoFinal,$nombres,$apepa,$apema,$codigo,$sexo,$celular,$direc,$emaper,$emainsti,$fecha_matr,$fecha_egre,$observa,$ced,$pro,$den,$moda,$idauto,$fecha,$acad,$acu,$res,$exped,$lib,$fol,$reg,$ruta,$mod_estu,$tra_inv,$turn,$porc,$cent,$meta,$proce_pais,$proce_univ,$proce_grado,$fecha_matri,$fecha_inici,$fecha_fin,$mod_sustenta,$idusuario, $auto_etnica, $pueblo_indi, $lengua_indi, $lengua_detalle);
+    // Datos del trámite del primer formulario (inicio de trámite y créditos)
+    require_once __DIR__ . '/../validar_datos_tramite.php';
+    require_once '../../model/model_datos_tramite.php';
+    $fecha_ini_tra = isset($_POST['fecha_ini_tra']) ? trim($_POST['fecha_ini_tra']) : '';
+    $nro_creditos = isset($_POST['nro_creditos']) ? trim($_POST['nro_creditos']) : '';
+    $error_tramite = validar_datos_tramite('posgrado', $fecha_matr, $fecha_egre, $fecha_ini_tra, $nro_creditos);
+    if ($error_tramite !== '') {
+        header('Content-Type: application/json');
+        echo json_encode(array('status' => false, 'message' => $error_tramite, 'code' => 0));
+        exit;
+    }
+
+        try {
+            $consulta = $MRGPG->Registrar_Posgrado($tipodoc,$documentoFinal,$nombres,$apepa,$apema,$codigo,$sexo,$celular,$direc,$emaper,$emainsti,$fecha_matr,$fecha_egre,$observa,$ced,$pro,$den,$moda,$idauto,$fecha,$acad,$acu,$res,$exped,$lib,$fol,$reg,$ruta,$mod_estu,$tra_inv,$turn,$porc,$cent,$meta,$proce_pais,$proce_univ,$proce_grado,$fecha_matri,$fecha_inici,$fecha_fin,$mod_sustenta,$idusuario, $auto_etnica, $pueblo_indi, $lengua_indi, $lengua_detalle);
+        } catch (Throwable $e) {
+            // Sin esto el navegador recibe el error de PHP en HTML y muestra "Unexpected token '<'"
+            error_log('Registro: ' . $e->getMessage());
+            header('Content-Type: application/json');
+            echo json_encode(array('status' => false, 'message' => 'No se pudo guardar el registro por un error de la base de datos. Avise al administrador del sistema.', 'code' => 0));
+            exit;
+        }
+    // El procedimiento responde 2 cuando el estudiante ya tiene expediente en ese programa
+    if ($consulta == 2) {
+        header('Content-Type: application/json');
+        echo json_encode(array('status' => false, 'message' => 'El estudiante ya tiene un expediente registrado en ese programa. Revise la lista antes de registrarlo de nuevo.', 'code' => 2));
+        exit;
+    }
+    if ($consulta == 1) {
+        $MDT = new Modelo_Datos_Tramite();
+        $MDT->Guardar_Posgrado($documentoFinal, $pro, $fecha_ini_tra, $nro_creditos);
+    }
+
  
  
  $config = include('../../config/config.php');

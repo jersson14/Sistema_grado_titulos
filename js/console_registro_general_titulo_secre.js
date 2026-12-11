@@ -599,6 +599,9 @@ $("#tabla_registro_general").on("click", ".agregar", function () {
   document.getElementById("ape").value = data.Apellido_paterno;
   document.getElementById("mate").value = data.Apellido_materno;
 
+  // Matrícula, egreso, inicio de trámite y créditos vienen del registro del expediente
+  DatosTramite.llenarDiploma(data);
+
   Traernumero();
 });
 
@@ -1104,6 +1107,8 @@ function Registrar_Titulado() {
   let emainsti = document.getElementById("txt_email_insti").value;
   let fecha_matr = document.getElementById("txt_fecha_matri").value;
   let fecha_egre = document.getElementById("txt_fecha_egres").value;
+  let fecha_ini_tra = document.getElementById("txt_fecha_inicio_tra_reg").value;
+  let nro_creditos = document.getElementById("txt_nro_credi_reg").value;
   let observa = document.getElementById("txt_oberva").value;
   //DATOS DEL EXPEDIENTE
 
@@ -1223,6 +1228,12 @@ function Registrar_Titulado() {
     );
   }
 
+  // Datos del trámite: se validan aquí y otra vez en el servidor
+  let errorTramite = DatosTramite.validar("pregrado", fecha_matr, fecha_egre, fecha_ini_tra, nro_creditos);
+  if (errorTramite) {
+    return Swal.fire("Mensaje de Advertencia", errorTramite, "warning");
+  }
+
   let formData = new FormData();
   let achivoobj = $("#txt_archivo")[0].files[0];
 
@@ -1240,6 +1251,8 @@ function Registrar_Titulado() {
   formData.append("emainsti", emainsti);
   formData.append("fecha_matr", fecha_matr);
   formData.append("fecha_egre", fecha_egre);
+  formData.append("fecha_ini_tra", fecha_ini_tra);
+  formData.append("nro_creditos", nro_creditos);
   formData.append("observa", observa);
   //DATOS DEL EXPEDIENTE
   formData.append("ced", ced);
@@ -1308,7 +1321,8 @@ function Registrar_Titulado() {
       } else {
         Swal.fire(
           "Mensaje de Advertencia",
-          "No se pudo realizar el registro verifique por favor",
+          // Si el servidor rechazó los datos, explica el motivo
+          isNaN(resp) && String(resp).trim() !== "" ? String(resp).trim() : "No se pudo realizar el registro verifique por favor",
           "warning",
         );
       }
@@ -1318,6 +1332,8 @@ function Registrar_Titulado() {
 }
 
 function limpiarCampos() {
+  document.getElementById("txt_fecha_inicio_tra_reg").value = "";
+  document.getElementById("txt_nro_credi_reg").value = "";
   document.getElementById("txt_dni").value = "";
   document.getElementById("txtdni2").value = "";
   document.getElementById("txt_nom").value = "";

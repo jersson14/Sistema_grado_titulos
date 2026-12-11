@@ -182,9 +182,11 @@ function listar_expedientes_pregrado_fecha() {
         data: null,
         visible: false, // si deseas ocultarlo
         render: function (data, type, row) {
-          return row.ciclo_tesis && row.ciclo_tesis !== ""
-            ? row.Modalidad + " Ciclo (" + row.ciclo_tesis + ")"
-            : row.Modalidad;
+          // MOD_OBT para SUNEDU: la BD guarda las comillas como &QUOT;
+          var modalidad = String(row.Modalidad || "").replace(/&quot;/gi, '"');
+          return row.ciclo_tesis
+            ? modalidad + " - (Ciclo " + row.ciclo_tesis + ")"
+            : modalidad;
         },
       },
       { data: "Abreviatura_modo_estudio", visible: false }, // 22
@@ -471,9 +473,11 @@ function listar_colacion() {
         data: null,
         visible: false, // si deseas ocultarlo
         render: function (data, type, row) {
-          return row.ciclo_tesis && row.ciclo_tesis !== ""
-            ? row.Modalidad + " Ciclo (" + row.ciclo_tesis + ")"
-            : row.Modalidad;
+          // MOD_OBT para SUNEDU: la BD guarda las comillas como &QUOT;
+          var modalidad = String(row.Modalidad || "").replace(/&quot;/gi, '"');
+          return row.ciclo_tesis
+            ? modalidad + " - (Ciclo " + row.ciclo_tesis + ")"
+            : modalidad;
         },
       },
       { data: "Abreviatura_modo_estudio", visible: false }, // 22

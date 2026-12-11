@@ -31,6 +31,15 @@
     $nom = strtoupper(htmlspecialchars($_POST['nom'], ENT_QUOTES, 'UTF-8'));
     $ape = strtoupper(htmlspecialchars($_POST['ape'], ENT_QUOTES, 'UTF-8'));
     $mate = strtoupper(htmlspecialchars($_POST['mate'], ENT_QUOTES, 'UTF-8'));
+// Mismas reglas que al registrar el expediente
+require_once __DIR__ . '/../validar_datos_tramite.php';
+$error_tramite = validar_datos_tramite('posgrado', $fechamatri, $fechaegre, $fechainiciotra, $nrocred);
+if ($error_tramite !== '') {
+    header('Content-Type: application/json');
+    echo json_encode(array('status' => false, 'message' => $error_tramite));
+    exit;
+}
+
     $consulta = $MRGPG->Agregar_diploma($idexpe,$id,$fechacu,$fechafirma,$numreso,$fechareso,$diplonum,$regis,$regilibro,$regisfolio,$tipodiplo,$fechainiciotra,$nrocred,$nrooficio,$fechasecre,$fechamatri,$fechaegre,$idusuario);
 
     header('Content-Type: application/json');

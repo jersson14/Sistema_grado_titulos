@@ -37,6 +37,15 @@ $ape = strtoupper(htmlspecialchars($_POST['ape'], ENT_QUOTES, 'UTF-8'));
 $mate = strtoupper(htmlspecialchars($_POST['mate'], ENT_QUOTES, 'UTF-8'));
 
 // Registro en la base de datos
+// Mismas reglas que al registrar el expediente
+require_once __DIR__ . '/../validar_datos_tramite.php';
+$error_tramite = validar_datos_tramite('pregrado', $fechamatri, $fechaegre, $fechainiciotra, $nrocred);
+if ($error_tramite !== '') {
+    header('Content-Type: application/json');
+    echo json_encode(array('status' => false, 'message' => $error_tramite));
+    exit;
+}
+
 $consulta = $MRG->Agregar_diploma_Titulo($idexpe, $id, $fechacu, $fechafirma, $numreso, $fechareso, $diplonum, $regis, $regilibro, $regisfolio, $tipodiplo, $fechainiciotra, $nrocred, $nrooficio, $fechasecre,$fechamatri,$fechaegre, $idusuario);
 
 header('Content-Type: application/json');

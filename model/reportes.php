@@ -2,7 +2,33 @@
     require_once 'model_conexion.php';
 
     class Modelo_Reportes extends conexionBD{
-        
+
+        // Los procedimientos del reporte SUNEDU de pregrado no devuelven el ciclo del trabajo de investigación.
+        // Se agrega aquí en una sola consulta para no tener que cambiar los procedimientos en la BD.
+        // Un expediente con diploma se reconoce por documento, número de diploma y grado o título.
+        private function agregar_ciclo_tesis($filas){
+            if (empty($filas)) {
+                return $filas;
+            }
+            $c = conexionBD::conexionPDO();
+            $query = $c->query("SELECT x.Dni, d.Diploma_numero, x.Grado_bachiller_de, x.Titulo_de, m.ciclo_tesis
+                FROM expediente x
+                INNER JOIN modalidad m ON m.Id_expediente = x.Id_expediente
+                INNER JOIN diploma d ON d.id_modalidad = m.Id_modalidad
+                WHERE d.estado = 'CON DIPLOMA' AND m.ciclo_tesis <> ''");
+            $ciclos = array();
+            foreach ($query->fetchAll(PDO::FETCH_ASSOC) as $r) {
+                $ciclos[$r['Dni'].'|'.$r['Diploma_numero'].'|'.$r['Grado_bachiller_de'].'|'.$r['Titulo_de']] = $r['ciclo_tesis'];
+            }
+            conexionBD::cerrar_conexion();
+
+            foreach ($filas as $i => $f) {
+                $clave = $f['Dni'].'|'.$f['Diploma_numero'].'|'.$f['Grado_bachiller_de'].'|'.$f['Titulo_de'];
+                $filas[$i]['ciclo_tesis'] = isset($ciclos[$clave]) ? $ciclos[$clave] : '';
+            }
+            return $filas;
+        }
+
 
         public function Listar_Registro_General_Posgrado(){
             $c = conexionBD::conexionPDO();
@@ -27,6 +53,7 @@
             $query->bindParam(2,$fechafin);
             $query->execute();
             $resultado = $query->fetchAll(PDO::FETCH_ASSOC);
+            $resultado = $this->agregar_ciclo_tesis($resultado);
             foreach($resultado as $resp){
                 $arreglo["data"][]=$resp;
             }
@@ -56,6 +83,7 @@
             $query->bindParam(1,$fechacol);
             $query->execute();
             $resultado = $query->fetchAll(PDO::FETCH_ASSOC);
+            $resultado = $this->agregar_ciclo_tesis($resultado);
             foreach($resultado as $resp){
                 $arreglo["data"][]=$resp;
             }

@@ -39,3 +39,37 @@ nbproject/
 # ─── Archivos de caché ─────────────────────────────────────────────────────────
 .sass-cache/
 .cache/
+
+# ─── No van a producción ni a GitHub ───────────────────────────────────────────
+# Documentos subidos por los usuarios (datos personales de estudiantes)
+controller/*/documentos/
+view/uploads/
+uploads/*
+!uploads/.gitkeep
+
+# Configuración con contraseñas
+config/config.php
+
+# Desarrollo
+package.json
+package-lock.json
+jersson/
+*.docx
+manual_usuario.pdf
+
+# Scripts de prueba y diagnóstico: no piden sesión y algunos modifican la base
+/check_*.php
+/test_*.php
+/prueba*.php
+/describe_table.php
+/get_procedure*.php
+/sanitize_db_repo.php
+/update_db_repo.php
+/verify_final.php
+/index2.php
+/index(1).html
+**/test_*.php
+**/prueba*.php
+controller/carreras/diag.php
+
+# Migraciones SQL: se ejecutan en phpMyAdmin (se agregan al repo con git add -f)

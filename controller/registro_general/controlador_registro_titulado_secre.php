@@ -58,7 +58,23 @@ $lengua_detalle = strtoupper(htmlspecialchars($_POST['lengua_detalle'], ENT_QUOT
 
 $ruta = 'controller/registro_general/documentos/' . $nombrearchivo;
 
+    // Datos del trámite del primer formulario (inicio de trámite y créditos)
+    require_once __DIR__ . '/../validar_datos_tramite.php';
+    require_once '../../model/model_datos_tramite.php';
+    $fecha_ini_tra = isset($_POST['fecha_ini_tra']) ? trim($_POST['fecha_ini_tra']) : '';
+    $nro_creditos = isset($_POST['nro_creditos']) ? trim($_POST['nro_creditos']) : '';
+    $error_tramite = validar_datos_tramite('pregrado', $fecha_matr, $fecha_egre, $fecha_ini_tra, $nro_creditos);
+    if ($error_tramite !== '') {
+        echo $error_tramite;
+        exit;
+    }
+
 $consulta = $MRG->Registrar_Titulado($tipodoc,$documentoFinal, $nombres, $apepa, $apema, $codigo, $sexo, $celular, $direc, $emaper, $emainsti, $fecha_matr, $fecha_egre, $observa, $ced, $esc, $titu, $moda, $idauto, $fecha, $acad, $acu, $res, $exped, $lib, $fol, $reg, $ruta, $mod_estu, $tra_inv, $turn, $porc, $cent, $meta, $proce_bach, $proce_insti, $proce_titu, $fecha_matri, $fecha_inici, $fecha_fin, $mod_sustenta, $idusuario, $auto_etnica, $pueblo_indi, $lengua_indi, $lengua_detalle);
+    if ($consulta == 1) {
+        $MDT = new Modelo_Datos_Tramite();
+        $MDT->Guardar_Pregrado($documentoFinal, $esc, $fecha_ini_tra, $nro_creditos);
+    }
+
 
 if ($consulta) {
     if($nombrearchivo!=""){

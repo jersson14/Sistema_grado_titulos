@@ -1182,6 +1182,9 @@ $("#tabla_registro_general_bachiller").on("click", ".agregar", function () {
     );
   }
 
+  // Matrícula, egreso, inicio de trámite y créditos vienen del registro del expediente
+  DatosTramite.llenarDiploma(data);
+
   Traernumero();
 });
 
@@ -1692,6 +1695,8 @@ function Registrar_Bachiller() {
   let emainsti = document.getElementById("txt_email_insti").value;
   let fecha_matr = document.getElementById("txt_fecha_matri").value;
   let fecha_egre = document.getElementById("txt_fecha_egres").value;
+  let fecha_ini_tra = document.getElementById("txt_fecha_inicio_tra_reg").value;
+  let nro_creditos = document.getElementById("txt_nro_credi_reg").value;
   let observa = document.getElementById("txt_oberva").value;
   //DATOS DEL EXPEDIENTE
 
@@ -1824,6 +1829,12 @@ function Registrar_Bachiller() {
     );
   }
 
+  // Datos del trámite: se validan aquí y otra vez en el servidor
+  let errorTramite = DatosTramite.validar("pregrado", fecha_matr, fecha_egre, fecha_ini_tra, nro_creditos);
+  if (errorTramite) {
+    return Swal.fire("Mensaje de Advertencia", errorTramite, "warning");
+  }
+
   let formData = new FormData();
   let achivoobj = $("#txt_archivo")[0].files[0]; //El objeto del archivo adjuntado
 
@@ -1841,6 +1852,8 @@ function Registrar_Bachiller() {
   formData.append("emainsti", emainsti);
   formData.append("fecha_matr", fecha_matr);
   formData.append("fecha_egre", fecha_egre);
+  formData.append("fecha_ini_tra", fecha_ini_tra);
+  formData.append("nro_creditos", nro_creditos);
   formData.append("observa", observa);
   //DATOS DEL EXPEDIENTE
 
@@ -1908,6 +1921,8 @@ function Registrar_Bachiller() {
   return false;
 }
 function limpiarCampos() {
+  document.getElementById("txt_fecha_inicio_tra_reg").value = "";
+  document.getElementById("txt_nro_credi_reg").value = "";
   document.getElementById("txt_dni").value = "";
   document.getElementById("txt_nom").value = "";
   document.getElementById("txt_apepa").value = "";

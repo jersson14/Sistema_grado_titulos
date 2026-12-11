@@ -1,4 +1,5 @@
 <?php
+    require_once __DIR__ . '/../verificar_sesion.php';
 session_start();
 require '../../model/model_estudiantes.php';
 

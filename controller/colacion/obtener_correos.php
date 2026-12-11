@@ -1,4 +1,5 @@
 <?php
+    require_once __DIR__ . '/../verificar_sesion.php';
 require_once '../../model/model_conexion.php';
 
 $conexion = new conexionBD();

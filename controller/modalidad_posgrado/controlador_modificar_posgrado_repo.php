@@ -1,4 +1,5 @@
 <?php
+    require_once __DIR__ . '/../verificar_sesion.php';
       require '../../model/model_modalidad_posgrado.php';
       $MMPOS = new Modelo_Modalidad_Posgrado();//Instaciamos
     $id = strtoupper(htmlspecialchars($_POST['id'],ENT_QUOTES,'UTF-8'));

@@ -1,7 +1,7 @@
 <?php
 session_start();
-if (!isset($_SESSION['S_ID'])) {
-  header('Location: ../index.php');
+if (!(isset($_SESSION['S_APP']) && $_SESSION['S_APP'] === 'grados')) {
+  header('Location: ../index.php'); exit;
 }
 ?>
 <!DOCTYPE html>
@@ -888,9 +888,23 @@ scratch. This page gets rid of all links and provides the needed markup only.
         <div class="container-fluid">
           <div class="row mb-2">
             <div class="col-sm-6">
-              <h1 class="m-0"><i class="fas fa-school"></i>
-                <b>BIENVENIDOS AL SISTEMA</b>
-              </h1>
+              <?php if ($_SESSION['S_ROL'] == "Super Administrador" || $_SESSION['S_ROL'] == "Administrador" || $_SESSION['S_ROL'] == "Secretario (a)") { ?>
+                <h1 class="titulo-panel">
+                  <?php if ($_SESSION['S_ROL'] == "Secretario (a)") { ?>
+                    Panel de la sede <span id="nombre_sede"></span>
+                  <?php } else { ?>
+                    Panel de grados y títulos
+                  <?php } ?>
+                </h1>
+                <div class="barra-panel">
+                  <span id="panel_hora"></span>
+                  <button type="button" class="btn-actualizar" onclick="cargar_panel()"><i class="fas fa-sync-alt" aria-hidden="true"></i> Actualizar</button>
+                </div>
+              <?php } else { ?>
+                <h1 class="m-0"><i class="fas fa-school"></i>
+                  <b>BIENVENIDOS AL SISTEMA</b>
+                </h1>
+              <?php } ?>
             </div><!-- /.col -->
             <div class="col-sm-6">
               <ol class="breadcrumb float-sm-right">
@@ -905,40 +919,6 @@ scratch. This page gets rid of all links and provides the needed markup only.
       <?php if ($_SESSION['S_ROL'] == "Super Administrador") { ?>
 
         <?php include __DIR__ . '/dashboard/panel_dashboard.php'; ?>
-
-        <div class="content">
-          <div class="container-fluid">
-            <div class="row">
-              <!-- /.col-md-6 -->
-              <div class="col-lg-12">
-                <section class="panel-institucion">
-                  <h2>Datos de la institución</h2>
-                  <div class="table-responsive" style="text-align:center">
-                    <div class="card-body">
-                      <table id="tabla_empresa" class="table table-striped table-bordered" style="width:100%">
-                        <thead style="background-color:#023D77;color:white;">
-                          <tr>
-                            <th style="text-align:center">Nro.</th>
-                            <th style="text-align:center">Logo</th>
-                            <th style="text-align:center">Nombre</th>
-                            <th style="text-align:center">Email</th>
-                            <th style="text-align:center">Código</th>
-                            <th style="text-align:center">Teléfono</th>
-                            <th style="text-align:center">Dirección</th>
-                            <th style="text-align:center">Acciones</th>
-
-                          </tr>
-                        </thead>
-                      </table>
-                    </div>
-                  </div>
-                </section>
-                <!-- /.col-md-6 -->
-              </div>
-              <!-- /.row -->
-            </div><!-- /.container-fluid -->
-          </div>
-        </div>
 
         <!-- /.content -->
     </div>
@@ -1033,6 +1013,9 @@ scratch. This page gets rid of all links and provides the needed markup only.
 ?>
 <?php if ($_SESSION['S_ROL'] == "Secretario (a)" || $_SESSION['S_ROL'] == "Repositorio") { ?>
 
+  <?php if ($_SESSION['S_ROL'] == "Secretario (a)") { ?>
+    <?php include __DIR__ . '/dashboard/panel_dashboard.php'; ?>
+  <?php } else { ?>
   <!-- Main content -->
   <div class="content">
     <div class="container-fluid">
@@ -1055,6 +1038,7 @@ scratch. This page gets rid of all links and provides the needed markup only.
       <!-- /.row -->
     </div><!-- /.container-fluid -->
   </div>
+  <?php } ?>
 
   </div>
   </div>
@@ -1340,6 +1324,33 @@ scratch. This page gets rid of all links and provides the needed markup only.
       $('#modal_recordatorio_hosting').modal('show');
     }
   });
+
+  // SESIÓN: mantiene viva la sesión con la pestaña abierta y avisa si aun así termina
+  var aviso_sesion_mostrado = false;
+  $(document).ajaxError(function(evento, xhr) {
+    if (xhr.status !== 401 || aviso_sesion_mostrado) {
+      return;
+    }
+    aviso_sesion_mostrado = true;
+    Swal.fire({
+      icon: "warning",
+      title: "Tu sesión terminó",
+      text: "Inicia sesión de nuevo para continuar. Lo que no hayas guardado se perderá.",
+      confirmButtonText: "Ir al inicio de sesión",
+      allowOutsideClick: false
+    }).then(function() {
+      location.href = "../index.php";
+    });
+  });
+  $.fn.dataTable.ext.errMode = function(settings, codigo, mensaje) {
+    // El aviso de sesión ya lo muestra ajaxError
+    if (!settings.jqXHR || settings.jqXHR.status !== 401) {
+      alert(mensaje);
+    }
+  };
+  setInterval(function() {
+    $.post("../controller/usuario/controlador_mantener_sesion.php");
+  }, 5 * 60 * 1000);
 
   // RUTAS POR MÓDULO: index.php?modulo=carpeta/vista
   // Solo se abren los módulos enlazados en la página, que PHP ya filtró según el rol

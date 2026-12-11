@@ -2,8 +2,12 @@
     session_start();
     header('Content-Type: application/json; charset=utf-8');
 
-    $roles = array("Super Administrador","Administrador");
-    if (!isset($_SESSION['S_ID']) || !in_array($_SESSION['S_ROL'],$roles)) {
+    $rol = isset($_SESSION['S_ROL']) ? $_SESSION['S_ROL'] : "";
+    $sede = isset($_SESSION['S_SEDE']) ? (int)$_SESSION['S_SEDE'] : 0;
+    $general = in_array($rol,array("Super Administrador","Administrador"));
+    $por_sede = $rol == "Secretario (a)" && $sede > 0;
+
+    if (!(isset($_SESSION['S_APP']) && $_SESSION['S_APP'] === 'grados') || (!$general && !$por_sede)) {
         http_response_code(403);
         echo json_encode(array("error" => "Sin permiso para ver el resumen."));
         exit;
@@ -14,7 +18,8 @@
     try {
         require '../../model/model_dashboard.php';
         $MD = new Modelo_Dashboard();//Instaciamos
-        $consulta = $MD->Resumen();
+        // La sede sale de la sesión, nunca de la petición
+        $consulta = $general ? $MD->Resumen() : $MD->Resumen_Sede($sede);
         ob_end_clean();
         echo json_encode($consulta);
     } catch (Throwable $e) {

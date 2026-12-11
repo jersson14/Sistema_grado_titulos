@@ -1,4 +1,5 @@
 <?php
+    require_once __DIR__ . '/../verificar_sesion.php';
     require '../../model/model_diploma_bachiller.php';
     $MDB = new Modelo_Diplomas_Bachiller();//Instaciamos
     $consulta = $MDB->Listar_Diploma_Bachiller();

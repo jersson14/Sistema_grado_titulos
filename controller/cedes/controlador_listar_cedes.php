@@ -1,4 +1,5 @@
 <?php
+    require_once __DIR__ . '/../verificar_sesion.php';
     require '../../model/model_cedes.php';
     $MCE = new Modelo_Cede();//Instaciamos
     $consulta = $MCE->Listar_Cede();

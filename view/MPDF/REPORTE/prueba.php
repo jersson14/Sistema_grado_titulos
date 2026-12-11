@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../verificar_reporte.php';
 require_once __DIR__ . '/../vendor/autoload.php'; // Incluye autoload de Composer
 use Mpdf\Mpdf;
 

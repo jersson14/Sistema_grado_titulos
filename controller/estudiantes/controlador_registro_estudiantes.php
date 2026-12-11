@@ -1,4 +1,5 @@
 <?php
+    require_once __DIR__ . '/../verificar_sesion.php';
     require '../../model/model_estudiantes.php';
     $MES = new Modelo_Estudiantes();//Instaciamos
     $dni = strtoupper(htmlspecialchars($_POST['dni'],ENT_QUOTES,'UTF-8'));

@@ -1,0 +1,10 @@
+# Bloquea la descarga directa de logs, volcados SQL y archivos de entorno
+<FilesMatch "\.(log|sql|env|bak)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>

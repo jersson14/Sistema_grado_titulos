@@ -1,4 +1,5 @@
 <?php
+    require_once __DIR__ . '/../verificar_sesion.php'; verificar_rol(array("Super Administrador"));
     require '../../model/model_empleado.php';
     $ME = new Modelo_Empleado();//Instaciamos
     $consulta = $ME->Listar_Empleado();

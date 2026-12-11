@@ -1,4 +1,5 @@
 <?php
+    require_once __DIR__ . '/../verificar_sesion.php';
 require '../../src/PHPMailer.php';
 require '../../src/SMTP.php';
 require '../../src/Exception.php';

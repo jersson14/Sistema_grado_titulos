@@ -1,55 +1,32 @@
-var tbl_empresa;
+var datos_empresa = null;
 function listar_empresa(){
-  tbl_empresa = $("#tabla_empresa").DataTable({
-    "ordering":false,   
-    "processing": true,
-    responsive: true,
-    "searching": false ,
-    "bPaginate": false,
-    "ajax":{
-        "url":"../controller/empresa/controlador_listar_empresa.php",
-        type:'POST'
-    },
-   
-     
-      "columns":[
-        {"defaultContent":""},
-        {"data":"emp_logo",
-            render: function(data,type,row){
-                return '<img src="../'+data+'" class="img img-responsive" style="width: 80px">';
-            }   
-         },
-        {"data":"emp_razon"},
-        {"data":"emp_email"},
-        {"data":"emp_cod",
-          render: function(data,type,row){
-                  if(data==data){
-                  return '<span class="badge bg-success" style="font-size:16px">'+data+'</span>';
-                  }
-          }   
-      },
-        {"data":"emp_telefono"},
-        {"data":"emp_direccion"},
-        {"defaultContent":"<button class='editar btn btn-primary  btn-sm' title='Editar datos de empresa'><i class='fa fa-edit'></i> Editar</button>&nbsp;<button class='foto btn btn-warning btn-sm' title='Cambiar logo'><i class='fa fa-image'></i> Cambiar foto</button>"},
-
-    ],
-
-    "language":idioma_espanol,
-    select: true
-});
-tbl_empresa.on('draw.td',function(){
-  var PageInfo = $("#tabla_empresa").DataTable().page.info();
-  tbl_empresa.column(0, {page: 'current'}).nodes().each(function(cell, i){
-    cell.innerHTML = i + 1 + PageInfo.start;
-  });
-});
-}
-$('#tabla_empresa').on('click','.editar',function(){
-    var data = tbl_empresa.row($(this).parents('tr')).data();
-  
-    if(tbl_empresa.row(this).child.isShown()){
-        var data = tbl_empresa.row(this).data();
+  var panel = $("#panel_institucion");
+  if(!panel.length){
+    return;
+  }
+  $.ajax({
+    url:"../controller/empresa/controlador_listar_empresa.php",
+    type:'POST',
+    dataType:'json'
+  }).done(function(resp){
+    datos_empresa = resp.data && resp.data.length ? resp.data[0] : null;
+    panel.find(".editar, .foto").prop("disabled",!datos_empresa);
+    if(!datos_empresa){
+      $("#empresa_nombre").text("No hay datos registrados");
+      return;
     }
+    $("#empresa_nombre").text(datos_empresa.emp_razon);
+    $("#empresa_email").text(datos_empresa.emp_email);
+    $("#empresa_telefono").text(datos_empresa.emp_telefono);
+    $("#empresa_codigo").text(datos_empresa.emp_cod);
+    $("#empresa_direccion").text(datos_empresa.emp_direccion);
+    $("#empresa_logo").attr("src","../"+datos_empresa.emp_logo).prop("hidden",false);
+  }).fail(function(){
+    $("#empresa_nombre").text("No se pudieron cargar los datos. Actualiza la página.");
+  });
+}
+$(document).on('click','#panel_institucion .editar',function(){
+    var data = datos_empresa;
     $("#modal_editar").modal('show');
     document.getElementById('txt_id_empresa').value=data.empresa_id;
     document.getElementById('txt_nombre').value=data.emp_razon;
@@ -90,7 +67,7 @@ $('#tabla_empresa').on('click','.editar',function(){
     }).done(function(resp){
       if(resp>0){
           Swal.fire("Mensaje de Confirmación","Datos de la institución Actualizado","success").then((value)=>{
-            tbl_empresa.ajax.reload();
+            listar_empresa();
           $("#modal_editar").modal('hide');
 
           });
@@ -105,12 +82,8 @@ $('#tabla_empresa').on('click','.editar',function(){
     var regex = /^([a-zA-Z0-9_\.\-])+\@(([a-zA-Z0-9\-])+\.)+([a-zA-Z0-9]{2,4})+$/;
     return regex.test(email) ? true : false;
   }
-  $('#tabla_empresa').on('click','.foto',function(){
-    var data = tbl_empresa.row($(this).parents('tr')).data();
-  
-    if(tbl_empresa.row(this).child.isShown()){
-        var data = tbl_empresa.row(this).data();
-    }
+  $(document).on('click','#panel_institucion .foto',function(){
+    var data = datos_empresa;
     $("#modal_editar_foto").modal('show');
     document.getElementById('txt_idempresa_foto').value=data.empresa_id;
     document.getElementById('lb_empresa').innerHTML=data.emp_razon;
@@ -149,7 +122,7 @@ $('#tabla_empresa').on('click','.editar',function(){
           if(resp.length>0){
             Swal.fire("Mensaje de Confirmación","Foto actualizada","success").then((value)=>{
               $("#modal_editar_foto").modal('hide');
-              tbl_empresa.ajax.reload();
+              listar_empresa();
               document.getElementById('txt_foto').value="";
   
             });

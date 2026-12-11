@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../verificar_reporte.php';
 require_once __DIR__ . '/../vendor/autoload.php';
 require_once '../conexion.php'; // Incluye tu archivo de conexión si es necesario
 $codigo = $mysqli->real_escape_string($_GET['codigo']);

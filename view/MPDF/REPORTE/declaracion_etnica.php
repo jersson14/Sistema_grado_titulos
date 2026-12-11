@@ -1,4 +1,5 @@
 <?php
+if (realpath($_SERVER['SCRIPT_FILENAME']) === __FILE__) { require_once __DIR__ . '/../verificar_reporte.php'; }
 /**
  * Generador de PDF - Declaración Jurada Variable Étnica y Lengua Indígena
  * Basado en formato SUNEDU - VERSIÓN MODIFICADA CON TABLA MÁS GRANDE

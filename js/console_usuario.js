@@ -16,75 +16,43 @@ function Iniciar_Sesion() {
     $.ajax({
         url: "controller/usuario/controlador_iniciar_sesion.php",
         type: "POST",
+        dataType: "json",
         data: {
             u: usu,
             c: con,
             csrf_token: csrf_token
         }
     }).done(function(resp) {
-        let data = JSON.parse(resp);
-        if (data.length > 0) {
-            if (data[0][5] == "INACTIVO") {
-                return Swal.fire({
-                    icon: "warning",
-                    title: "Mensaje de Advertencia",
-                    text: "El usuario: " + usu + " se encuentra inactivo",
-                    heightAuto: false
-                });
-            }
-
-            $.ajax({
-                url: "controller/usuario/controlador_crear_sesion.php",
-                type: "POST",
-                data: {
-                    csrf_token: csrf_token,
-                    idusuario: data[0][0],
-                    usuario: data[0][1],
-                    idarea: data[0][6],
-                    rol: data[0][7],
-                    area: data[0][10],
-                    solonombres: data[0][12],
-                    nombres: data[0][15],
-                    foto: data[0][16],
-                    foto_empresa: data[0][17],
-                    razon: data[0][18],
-                    sede: data[0][19]
-
+        if (resp.status === "ok") {
+            let timerInterval;
+            Swal.fire({
+                title: "Bienvenido al Sistema",
+                html: "Seras redireccionado en <b></b> milliseconds.",
+                icon: "success",
+                timer: 1200,
+                timerProgressBar: true,
+                heightAuto: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                    const b = Swal.getHtmlContainer().querySelector("b");
+                    timerInterval = setInterval(() => {
+                        b.textContent = Swal.getTimerLeft();
+                    }, 100);
+                },
+                willClose: () => {
+                    clearInterval(timerInterval);
                 }
-            }).done(function(resp) {
-                let response = JSON.parse(resp);
-                if(response.status === 'success') {
-                    let timerInterval;
-                    Swal.fire({
-                        title: "Bienvenido al Sistema",
-                        html: "Seras redireccionado en <b></b> milliseconds.",
-                        icon: "success",
-                        timer: 1200,
-                        timerProgressBar: true,
-                        heightAuto: false,
-                        didOpen: () => {
-                            Swal.showLoading();
-                            const b = Swal.getHtmlContainer().querySelector("b");
-                            timerInterval = setInterval(() => {
-                                b.textContent = Swal.getTimerLeft();
-                            }, 100);
-                        },
-                        willClose: () => {
-                            clearInterval(timerInterval);
-                        }
-                    }).then(result => {
-                        if (result.dismiss === Swal.DismissReason.timer) {
-                            location.reload();
-                        }
-                    });
-                } else {
-                    Swal.fire({
-                        icon: "error",
-                        title: "Error",
-                        text: response.message || "Error al iniciar sesión",
-                        heightAuto: false
-                    });
+            }).then(result => {
+                if (result.dismiss === Swal.DismissReason.timer) {
+                    location.reload();
                 }
+            });
+        } else if (resp.status === "inactivo") {
+            Swal.fire({
+                icon: "warning",
+                title: "Mensaje de Advertencia",
+                text: "El usuario: " + usu + " se encuentra inactivo",
+                heightAuto: false
             });
         } else {
             Swal.fire({
@@ -94,16 +62,25 @@ function Iniciar_Sesion() {
                 heightAuto: false
             });
         }
+    }).fail(function(xhr) {
+        Swal.fire({
+            icon: "error",
+            title: "Mensaje de Error",
+            text: xhr.status === 429
+                ? "Demasiados intentos fallidos con este usuario. Espera 10 minutos e inténtalo de nuevo."
+                : xhr.status === 403
+                ? "La página estuvo abierta mucho tiempo. Recárgala e inténtalo de nuevo."
+                : "No se pudo iniciar sesión. Inténtalo de nuevo en unos minutos.",
+            heightAuto: false
+        });
     });
 }
 function recuerdame() {
-  if (rmcheck.checked && usuarioInput.value != "" && passInput.value != "") {
+  if (rmcheck.checked && usuarioInput.value != "") {
     localStorage.usuario = usuarioInput.value;
-    localStorage.pass = passInput.value;
     localStorage.checkbox = rmcheck.value;
   } else {
     localStorage.usuario = "";
-    localStorage.pass = "";
     localStorage.checkbox = "";
   }
 }

@@ -12,6 +12,10 @@ function porcentaje(con, total) {
   return (Math.floor((con / total) * 1000) / 10).toFixed(1) + " %";
 }
 
+function ancho_barra(expedientes, con_diploma) {
+  return expedientes ? (con_diploma / expedientes) * 100 + "%" : "0";
+}
+
 function llenar_fila(id, expedientes, con_diploma) {
   var fila = $("#" + id);
   var sin_diploma = expedientes - con_diploma;
@@ -22,20 +26,26 @@ function llenar_fila(id, expedientes, con_diploma) {
     .text(numero(sin_diploma))
     .toggleClass("hay", sin_diploma > 0);
   fila.find(".celda-por").text(porcentaje(con_diploma, expedientes));
-  fila
-    .find(".barra span")
-    .css("width", expedientes ? (con_diploma / expedientes) * 100 + "%" : "0");
+  fila.find(".barra span").css("width", ancho_barra(expedientes, con_diploma));
 }
 
-function crear_fila_panel(nombre, expedientes, con_diploma) {
+function celdas_numericas(expedientes, con_diploma) {
   var sin_diploma = expedientes - con_diploma;
-  return $("<tr>").append(
-    $("<th scope='row'>").text(nombre),
+  return [
     $("<td class='num'>").text(numero(expedientes)),
     $("<td class='num'>").text(numero(con_diploma)),
     $("<td class='num celda-sin'>")
       .toggleClass("hay", sin_diploma > 0)
       .text(numero(sin_diploma)),
+  ];
+}
+
+function celda_nombre(nombre, expedientes, con_diploma) {
+  return $("<th scope='row'>").append(
+    $("<div class='nombre-fila'>").text(nombre),
+    $("<div class='barra'>").append(
+      $("<span>").css("width", ancho_barra(expedientes, con_diploma)),
+    ),
   );
 }
 
@@ -49,12 +59,52 @@ function llenar_tabla(cuerpo, pie, filas) {
     var con_diploma = Number(fila.con_diploma);
     total_exp += expedientes;
     total_con += con_diploma;
-    tbody.append(crear_fila_panel(fila.nombre, expedientes, con_diploma));
+    tbody.append(
+      $("<tr>").append(
+        celda_nombre(fila.nombre, expedientes, con_diploma),
+        celdas_numericas(expedientes, con_diploma),
+      ),
+    );
   });
 
   $("#" + pie)
     .empty()
-    .append(crear_fila_panel("Total", total_exp, total_con));
+    .append(
+      $("<tr>").append(
+        $("<th scope='row'>").text("Total"),
+        celdas_numericas(total_exp, total_con),
+      ),
+    );
+}
+
+function llenar_programas(filas) {
+  var tbody = $("#tabla_programas").empty();
+  if (!filas.length) {
+    tbody.append(
+      $("<tr>").append(
+        $("<td colspan='5'>").text("Esta sede aún no tiene expedientes registrados."),
+      ),
+    );
+    return;
+  }
+  filas.forEach(function (fila) {
+    var expedientes = Number(fila.expedientes);
+    var con_diploma = Number(fila.con_diploma);
+    var nivel = fila.nivel == "TITULO" ? "Título" : "Bachiller";
+    var nombre = celda_nombre(fila.nombre, expedientes, con_diploma);
+    // En celular el nivel va junto al nombre para que Sin diploma quepa en pantalla
+    nombre.find(".nombre-fila").append(
+      " ",
+      $("<span class='etiqueta-nivel etiqueta-movil'>").text(nivel),
+    );
+    tbody.append(
+      $("<tr>").append(
+        nombre,
+        $("<td class='col-nivel'>").append($("<span class='etiqueta-nivel'>").text(nivel)),
+        celdas_numericas(expedientes, con_diploma),
+      ),
+    );
+  });
 }
 
 function titulo_avance(total_exp, total_sin) {
@@ -79,7 +129,7 @@ function cargar_panel() {
   if (!panel.length) {
     return;
   }
-  panel.find(".btn-actualizar").prop("disabled", true);
+  $(".btn-actualizar").prop("disabled", true);
 
   $.ajax({
     url: "../controller/dashboard/controlador_dashboard.php",
@@ -90,13 +140,17 @@ function cargar_panel() {
       var total_exp = 0;
       var total_con = 0;
       var niveles = {};
+      var lista = ["BACHILLER", "TITULO"];
 
       data.niveles.forEach(function (fila) {
         niveles[fila.nivel] = fila;
       });
-      niveles.POSGRADO = data.posgrado;
+      if (data.posgrado) {
+        niveles.POSGRADO = data.posgrado;
+        lista.push("POSGRADO");
+      }
 
-      ["BACHILLER", "TITULO", "POSGRADO"].forEach(function (nivel) {
+      lista.forEach(function (nivel) {
         var fila = niveles[nivel] || { expedientes: 0, con_diploma: 0 };
         total_exp += Number(fila.expedientes);
         total_con += Number(fila.con_diploma);
@@ -105,22 +159,33 @@ function cargar_panel() {
       llenar_fila("nivel_TOTAL", total_exp, total_con);
       titulo_avance(total_exp, total_exp - total_con);
 
+      $("#barra_general span").css("width", ancho_barra(total_exp, total_con));
+      $("#leyenda_con").text(numero(total_con));
+      $("#leyenda_sin").text(numero(total_exp - total_con));
+      $("#leyenda_avance").text(porcentaje(total_con, total_exp));
+
       $("#personas_pregrado").text(numero(data.personas_pregrado));
-      $("#personas_posgrado").text(numero(data.personas_posgrado));
+      $("#registros_mes").text(numero(data.registros_mes));
 
-      llenar_tabla("tabla_sedes", "total_sedes", data.sedes);
-      llenar_tabla("tabla_facultades", "total_facultades", data.facultades);
+      if (data.sede !== undefined) {
+        $("#nombre_sede").text(data.sede.replace(/^SEDE\s+/i, ""));
+        llenar_programas(data.programas);
+      } else {
+        $("#personas_posgrado").text(numero(data.personas_posgrado));
+        llenar_tabla("tabla_sedes", "total_sedes", data.sedes);
+        llenar_tabla("tabla_facultades", "total_facultades", data.facultades);
 
-      var catalogos = data.catalogos;
-      var bachiller = Number(catalogos.programas_bachiller);
-      var titulo = Number(catalogos.programas_titulo);
-      $("#total_facultades_activas").text(numero(catalogos.facultades));
-      $("#total_programas_pre").text(numero(bachiller + titulo));
-      $("#detalle_programas_pre").text(
-        numero(bachiller) + " de bachiller, " + numero(titulo) + " de título",
-      );
-      $("#total_programas_pos").text(numero(catalogos.programas_posgrado));
-      $("#total_autoridades").text(numero(catalogos.autoridades));
+        var catalogos = data.catalogos;
+        var bachiller = Number(catalogos.programas_bachiller);
+        var titulo = Number(catalogos.programas_titulo);
+        $("#total_facultades_activas").text(numero(catalogos.facultades));
+        $("#total_programas_pre").text(numero(bachiller + titulo));
+        $("#detalle_programas_pre").text(
+          numero(bachiller) + " de bachiller, " + numero(titulo) + " de título",
+        );
+        $("#total_programas_pos").text(numero(catalogos.programas_posgrado));
+        $("#total_autoridades").text(numero(catalogos.autoridades));
+      }
 
       $("#panel_error").prop("hidden", true);
       $("#panel_hora").text(
@@ -136,6 +201,6 @@ function cargar_panel() {
     })
     .always(function () {
       panel.attr("aria-busy", "false");
-      panel.find(".btn-actualizar").prop("disabled", false);
+      $(".btn-actualizar").prop("disabled", false);
     });
 }

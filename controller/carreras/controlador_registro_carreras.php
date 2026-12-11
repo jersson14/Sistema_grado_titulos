@@ -1,4 +1,5 @@
 <?php
+    require_once __DIR__ . '/../verificar_sesion.php';
     require '../../model/model_carreras.php';
     $MCA = new Modelo_Carreras();//Instaciamos
 

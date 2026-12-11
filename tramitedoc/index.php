@@ -1,7 +1,7 @@
 <?php
-  session_start();
-  if(isset($_SESSION['S_ID'])){
-    header('Location: view/index.php');
+  session_name('TRAMITEDOC'); session_start();
+  if(isset($_SESSION['S_APP']) && $_SESSION['S_APP'] === 'tramitedoc'){
+    header('Location: view/index.php'); exit;
   }
 ?>
 <!DOCTYPE html>
@@ -88,13 +88,13 @@
 <script src="js/console_usuario.js?rev=<?php echo time();?>"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
+  localStorage.removeItem("pass");
   const rmcheck       = document.getElementById('remember'),
         usuarioInput  = document.getElementById('txt_usuario'),
         passInput     = document.getElementById('txt_contra');
       if(localStorage.checkbox && localStorage.checkbox !=""){
         rmcheck.setAttribute("checked","checked");
         usuarioInput.value = localStorage.usuario;
-        passInput.value    = localStorage.pass;
       }else{
         rmcheck.removeAttribute("checked");
         usuarioInput.value = "";

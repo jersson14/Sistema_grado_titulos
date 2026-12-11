@@ -11,84 +11,72 @@ function Iniciar_Sesion(){
       });
     }
     $.ajax({
-        url:'controller/usuario/controlador_iniciar_sesion.php',
-        type: 'POST',
-        data:{
-            u:usu,
-            c:con
+        url: "controller/usuario/controlador_iniciar_sesion.php",
+        type: "POST",
+        dataType: "json",
+        data: {
+            u: usu,
+            c: con
         }
-    }).done(function(resp){
-       let data = JSON.parse(resp)
-       if(data.length>0){
-            if(data[0][7]=="INACTIVO"){
-                return  Swal.fire({
-                    icon: 'warning',
-                    title: 'Mensaje de Advertencia',
-                    text: 'El usuario: '+usu+' se encuentra inactivo',
-                    heightAuto: false
-                  });  
-            }$.ajax({
-                url:'controller/usuario/controlador_crear_sesion.php',
-                type: 'POST',
-                data:{
-                    idusuario:data[0][0],
-                    usuario:data[0][1],
-                    idarea:data[0][8],
-                    rol:data[0][9],   
-                    area:data[0][11],
-                    solonombres:data[0][13],
-                    nombres:data[0][16],
-                    foto:data[0][17],
-                    foto_empresa:data[0][18],                  
-                    razon:data[0][19]                     
-
-                }
-            }).done(function(resp){
-                let timerInterval
-                Swal.fire({
-                  title: 'Bienvenido al Sistema',
-                  html: 'Seras redireccionado en <b></b> milliseconds.',
-                  icon: 'success',
-                  timer: 1200,
-                  timerProgressBar: true,
-                  heightAuto: false,
-                  didOpen: () => {
-                    Swal.showLoading()
-                    const b = Swal.getHtmlContainer().querySelector('b')
+    }).done(function(resp) {
+        if (resp.status === "ok") {
+            let timerInterval;
+            Swal.fire({
+                title: "Bienvenido al Sistema",
+                html: "Seras redireccionado en <b></b> milliseconds.",
+                icon: "success",
+                timer: 1200,
+                timerProgressBar: true,
+                heightAuto: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                    const b = Swal.getHtmlContainer().querySelector("b");
                     timerInterval = setInterval(() => {
-                      b.textContent = Swal.getTimerLeft()
-                    }, 100)
-                  },
-                  willClose: () => {
-                    clearInterval(timerInterval)
-                  }
-                }).then((result) => {
-                  /* Read more about handling dismissals below */
-                  if (result.dismiss === Swal.DismissReason.timer) {
+                        b.textContent = Swal.getTimerLeft();
+                    }, 100);
+                },
+                willClose: () => {
+                    clearInterval(timerInterval);
+                }
+            }).then(result => {
+                if (result.dismiss === Swal.DismissReason.timer) {
                     location.reload();
-                  }
-                })            
-            })
-       }else{
+                }
+            });
+        } else if (resp.status === "inactivo") {
+            Swal.fire({
+                icon: "warning",
+                title: "Mensaje de Advertencia",
+                text: "El usuario: " + usu + " se encuentra inactivo",
+                heightAuto: false
+            });
+        } else {
+            Swal.fire({
+                icon: "error",
+                title: "Mensaje de Error",
+                text: "Usuario o Contraseña Incorrectos",
+                heightAuto: false
+            });
+        }
+    }).fail(function(xhr) {
         Swal.fire({
-            icon: 'error',
-            title: 'Mensaje de Error',
-            text: 'Usuario o Contraseña Incorrectos',
+            icon: "error",
+            title: "Mensaje de Error",
+            text: xhr.status === 429
+                ? "Demasiados intentos fallidos con este usuario. Espera 10 minutos e inténtalo de nuevo."
+                : xhr.status === 403
+                ? "La página estuvo abierta mucho tiempo. Recárgala e inténtalo de nuevo."
+                : "No se pudo iniciar sesión. Inténtalo de nuevo en unos minutos.",
             heightAuto: false
-          });
-
-       }
-    })
+        });
+    });
 }
-
 function recuerdame(){
-    if(rmcheck.checked && usuarioInput.value !="" && passInput.value !=""){
+    if(rmcheck.checked && usuarioInput.value !=""){
         localStorage.usuario     = usuarioInput.value;
-        localStorage.pass        = passInput.value;
         localStorage.checkbox    = rmcheck.value;
     }else{
         localStorage.usuario     = "";
-        localStorage.pass        = "";
         localStorage.checkbox    = "";
     }
 }

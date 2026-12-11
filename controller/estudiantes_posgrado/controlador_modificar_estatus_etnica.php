@@ -1,4 +1,5 @@
 <?php
+    require_once __DIR__ . '/../verificar_sesion.php';
     require_once '../../model/model_estudiantes_posgrado.php';
     $ME = new Modelo_Estudiantes_Posgrado();
     $dni = htmlspecialchars($_POST['dni'], ENT_QUOTES, 'UTF-8');

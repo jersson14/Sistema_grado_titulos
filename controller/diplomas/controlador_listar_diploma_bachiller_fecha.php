@@ -1,4 +1,5 @@
 <?php
+    require_once __DIR__ . '/../verificar_sesion.php';
     require '../../model/model_diploma_bachiller.php';
     $MDB = new Modelo_Diplomas_Bachiller();//Instaciamos
     $fechainicio = htmlspecialchars($_POST['fechainicio'],ENT_QUOTES,'UTF-8');

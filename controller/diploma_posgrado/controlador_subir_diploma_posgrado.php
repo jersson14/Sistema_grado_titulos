@@ -1,4 +1,5 @@
 <?php
+    require_once __DIR__ . '/../verificar_sesion.php';
     require '../../model/model_diploma_posgrado.php';
     $MDPO = new Modelo_Diplomas_Posgrado();//Instaciamos
     //DATOS DE ESTUDIANTE

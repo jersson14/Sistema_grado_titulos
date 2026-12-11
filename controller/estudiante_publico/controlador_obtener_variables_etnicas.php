@@ -1,4 +1,5 @@
 <?php
+    require_once __DIR__ . '/../verificar_sesion.php';
 /**
  * Controlador para obtener variables étnicas de un estudiante por DNI
  * Usado cuando se consulta UMIL para pre-cargar variables étnicas guardadas

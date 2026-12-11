@@ -1,4 +1,5 @@
 <?php
+    require_once __DIR__ . '/../verificar_sesion.php';
     // Controlador para subida masiva (ZIP o Archivos Sueltos)
     
     // Aumentar la memoria y el tiempo de ejecución para archivos grandes

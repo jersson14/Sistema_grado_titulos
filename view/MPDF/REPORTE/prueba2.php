@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../verificar_reporte.php';
 setlocale(LC_TIME, 'es_ES.UTF-8'); // Establecer la configuración local para español
 $current_year = date('Y');
 

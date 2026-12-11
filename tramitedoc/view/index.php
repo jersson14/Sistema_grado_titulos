@@ -1,7 +1,7 @@
 <?php
-  session_start();
-  if(!isset($_SESSION['S_ID'])){
-    header('Location: ../index.php');
+  session_name('TRAMITEDOC'); session_start();
+  if(!(isset($_SESSION['S_APP']) && $_SESSION['S_APP'] === 'tramitedoc')){
+    header('Location: ../index.php'); exit;
   }
 ?>
 <!DOCTYPE html>

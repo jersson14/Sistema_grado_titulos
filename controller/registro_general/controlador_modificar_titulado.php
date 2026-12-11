@@ -1,4 +1,5 @@
 <?php
+    require_once __DIR__ . '/../verificar_sesion.php';
     require '../../model/model_registro_general.php';
     $MRG = new Modelo_Registro_General();//Instaciamos
     //DATOS DE ESTUDIANTE

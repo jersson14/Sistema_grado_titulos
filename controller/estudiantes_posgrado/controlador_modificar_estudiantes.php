@@ -1,4 +1,5 @@
 <?php
+    require_once __DIR__ . '/../verificar_sesion.php';
     require '../../model/model_estudiantes_posgrado.php';
     $MESP = new Modelo_Estudiantes_Posgrado();
 

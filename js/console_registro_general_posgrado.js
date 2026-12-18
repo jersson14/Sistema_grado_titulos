@@ -1093,6 +1093,10 @@ function Traernumero() {
       var valor = data.length > 0 ? data[0][0] : "No se encontraron registros";
       var valor2 = data.length > 0 ? data[0][1] : "No se encontraron registros";
       var valor3 = data.length > 0 ? data[0][2] : "No se encontraron registros";
+      // Sin diplomas previos la consulta devuelve null: se deja el campo vacío en vez de "null" o "undefined"
+      if (valor === null || valor === undefined) valor = "";
+      if (valor2 === null || valor2 === undefined) valor2 = "";
+      if (valor3 === null || valor3 === undefined) valor3 = "";
       var valor4 = data.length > 0 ? parseInt(data[0][3]) || 0 : 0; // Convertir a número o establecer 0
       var valor5 = data.length > 0 ? parseInt(data[0][4]) || 0 : 0; // Convertir a número o establecer 0
 

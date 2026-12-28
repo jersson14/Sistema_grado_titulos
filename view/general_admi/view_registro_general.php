@@ -306,9 +306,9 @@
                                                         <label for="" style="font-size:small;">Número de créditos <b style="color:red">(*)</b>:</label>
                                                         <input type="number" class="form-control" id="txt_nro_credi_reg" min="0" step="1">
                                                     </div>
-                                                    <div class="col-3 form-group">
+                                                    <div class="col-12 form-group">
                                                         <label for="" style="font-size:small;">Observaciones (Opcional):</label>
-                                                        <textarea class="form-control" id="txt_oberva" rows="2" style="resize:none"></textarea>
+                                                        <textarea class="form-control" id="txt_oberva" rows="3" style="resize:none"></textarea>
                                                     </div>
                                                 </div>
                                             </div>

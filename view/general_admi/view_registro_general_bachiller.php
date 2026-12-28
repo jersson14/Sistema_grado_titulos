@@ -198,7 +198,7 @@
                                                         </select>
                                                     </div>
 
-                                                    <div id="dni_section" class="col-4 form-group">
+                                                    <div id="dni_section" class="col-6 form-group">
                                                         <label for="" style="font-size:small;">N° Documento<b style="color:red">(*)</b>:</label>
                                                         <div class="input-group">
                                                             <input type="text" class="form-control" id="txt_dni">
@@ -208,7 +208,7 @@
                                                             </div>
                                                         </div>
                                                     </div>
-                                                    <div id="otros_documentos_section" class="col-4 form-group" style="display: none;">
+                                                    <div id="otros_documentos_section" class="col-6 form-group" style="display: none;">
                                                         <label for="" style="font-size:small;">N° Documento<b style="color:red">(*)</b>:</label>
                                                         <div class="input-group">
                                                             <input type="text" class="form-control" id="txt_dni2">
@@ -218,21 +218,21 @@
                                                         </div>
                                                     </div>
 
-                                                    <div class="col-3 form-group">
+                                                    <div class="col-4 form-group">
+                                                        <label for="" style="font-size:small;">Código<b style="color:red">(*)</b>:</label>
+                                                        <input type="text" class="form-control" id="txt_codigo" maxlenght="14" required>
+                                                    </div>
+                                                    <div class="col-4 form-group">
                                                         <label for="" style="font-size:small;">Nombres<b style="color:red">(*)</b>:</label>
                                                         <input type="text" class="form-control" id="txt_nom">
                                                     </div>
-                                                    <div class="col-3 form-group">
+                                                    <div class="col-4 form-group">
                                                         <label for="" style="font-size:small;">Apellido Paterno<b style="color:red">(*)</b>:</label>
                                                         <input type="text" class="form-control" id="txt_apepa">
                                                     </div>
-                                                    <div class="col-3 form-group">
+                                                    <div class="col-4 form-group">
                                                         <label for="" style="font-size:small;">Apellido Materno<b style="color:red">(*)</b>:</label>
                                                         <input type="text" class="form-control" id="txt_apema">
-                                                    </div>
-                                                    <div class="col-3 form-group">
-                                                        <label for="" style="font-size:small;">Código<b style="color:red">(*)</b>:</label>
-                                                        <input type="text" class="form-control" id="txt_codigo" maxlenght="14" required>
                                                     </div>
                                                     <div class="col-3 form-group">
                                                         <label for="" style="font-size:small;">Sexo<b style="color:red">(*)</b>:</label>
@@ -250,11 +250,11 @@
                                                         <label for="" style="font-size:small;">Dirección<b style="color:red">(*)</b>:</label>
                                                         <input type="text" class="form-control" id="txt_dire" required>
                                                     </div>
-                                                    <div class="col-3 form-group">
+                                                    <div class="col-6 form-group">
                                                         <label for="" style="font-size:small;">Email personal <b style="color:red">(*)</b>:</label>
                                                         <input type="email" class="form-control" id="txt_email_per">
                                                     </div>
-                                                    <div class="col-3 form-group">
+                                                    <div class="col-6 form-group">
                                                         <label for="" style="font-size:small;">Email institucional (Opcional):</label>
                                                         <input type="email" class="form-control" id="txt_email_insti">
                                                     </div>
@@ -274,9 +274,9 @@
                                                         <label for="" style="font-size:small;">Número de créditos <b style="color:red">(*)</b>:</label>
                                                         <input type="number" class="form-control" id="txt_nro_credi_reg" min="0" step="1">
                                                     </div>
-                                                    <div class="col-6 form-group">
+                                                    <div class="col-12 form-group">
                                                         <label for="" style="font-size:small;">Observaciones (Opcional):</label>
-                                                        <textarea class="form-control" id="txt_oberva" rows="2" style="resize:none"></textarea>
+                                                        <textarea class="form-control" id="txt_oberva" rows="3" style="resize:none"></textarea>
                                                     </div>
                                                 </div>
                                             </div>

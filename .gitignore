@@ -73,3 +73,8 @@ manual_usuario.pdf
 controller/carreras/diag.php
 
 # Migraciones SQL: se ejecutan en phpMyAdmin (se agregan al repo con git add -f)
+
+# Historial SUNEDU: datos personales, nunca al repositorio
+*.xlsx
+*.xls
+migraciones/*historial_sunedu*

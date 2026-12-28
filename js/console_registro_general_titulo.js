@@ -3266,7 +3266,7 @@ async function buscarBachiller() {
 
   Swal.fire({
     title: "Buscando datos...",
-    text: "Consultando Bachiller y Repositorio, por favor espere.",
+    text: "Consultando Bachiller, Repositorio e Historial SUNEDU, por favor espere.",
     allowOutsideClick: false,
     didOpen: () => {
       Swal.showLoading();
@@ -3275,14 +3275,16 @@ async function buscarBachiller() {
 
   try {
     // Ejecutar ambas búsquedas en paralelo
-    const [resp, repoResult] = await Promise.all([
+    const [resp, repoResult, historial] = await Promise.all([
       $.ajax({
         url: "../controller/registro_general/controlador_buscar_persona_por_documento.php",
         type: "POST",
         data: { numero_documento: dni },
         dataType: "json",
       }),
-      buscarTesisEnRepositorio(true),
+      // Si el repositorio falla, se sigue con lo demás
+      buscarTesisEnRepositorio(true).catch(() => null),
+      HistorialSuneduBuscar.consultar(dni),
     ]);
 
     if (resp.data && resp.data.length > 0) {
@@ -3342,6 +3344,11 @@ async function buscarBachiller() {
       mensaje +=
         "<strong>✓ Datos de Bachiller:</strong> Cargados y mapeados correctamente.<br><br>";
 
+      // Historial SUNEDU: completa solo lo que el sistema dejó vacío
+      const bachSunedu = HistorialSuneduBuscar.ultimo(historial, "BACHILLER");
+      const llenadoSunedu = bachSunedu ? HistorialSuneduBuscar.llenar(bachSunedu) : null;
+      mensaje += HistorialSuneduBuscar.resumen(historial, bachSunedu, llenadoSunedu) + "<br><br>";
+
       if (repoResult && repoResult.success) {
         mensaje += "<strong>✓ Tesis encontrada en Repositorio:</strong><br>";
         mensaje += `<p style="margin: 5px 0 5px 15px;">${repoResult.data.titulo}</p>`;
@@ -3363,8 +3370,33 @@ async function buscarBachiller() {
         confirmButtonColor: "#3085d6",
         width: "600px",
       });
+    } else if (historial.length) {
+      // No está en el sistema, pero sí en el historial SUNEDU
+      const registroSunedu =
+        HistorialSuneduBuscar.ultimo(historial, "BACHILLER") || historial[historial.length - 1];
+      const llenadoSunedu = HistorialSuneduBuscar.llenar(registroSunedu);
+      let mensaje = "<div style='text-align: left;'>";
+      mensaje += "<strong>ℹ Sistema:</strong> No hay datos de Bachiller registrados en el sistema.<br><br>";
+      mensaje += HistorialSuneduBuscar.resumen(historial, registroSunedu, llenadoSunedu) + "<br><br>";
+      if (repoResult && repoResult.success) {
+        mensaje += "<strong>✓ Tesis encontrada en Repositorio:</strong><br>";
+        mensaje += `<p style="margin: 5px 0 5px 15px;">${repoResult.data.titulo}</p>`;
+      }
+      mensaje +=
+        "<p style='font-size: 0.9em; color: #666;'>• Revise los datos llenados y complete los que falten antes de registrar.</p>";
+      mensaje += "</div>";
+      await Swal.fire({
+        icon: "success",
+        title: "Datos del historial SUNEDU",
+        html: mensaje,
+        confirmButtonText: "Entendido",
+        confirmButtonColor: "#3085d6",
+        width: "650px",
+      });
     } else {
-      let mensajeError = "No se encontraron datos previos de Bachiller.";
+      let mensajeError =
+        "No se encontraron datos previos de Bachiller en el sistema ni en el historial SUNEDU." +
+        "<br><br>Si su bachiller es de otra universidad, llena <b>Procedencia de Bachiller</b> en Datos de la Modalidad.";
       if (repoResult && repoResult.success) {
         mensajeError +=
           "<br><br><strong>Nota:</strong> Se encontró una tesis en el repositorio, pero no hay datos de bachiller registrados.";

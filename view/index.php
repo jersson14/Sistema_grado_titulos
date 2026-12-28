@@ -415,6 +415,14 @@ scratch. This page gets rid of all links and provides the needed markup only.
                   </p>
                 </a>
               </li>
+              <li class="nav-item">
+                <a href="#" onclick="cargar_contenido('contenido_principal','historial_sunedu/view_historial_sunedu.php')" class="nav-link">
+                  <i class="nav-icon fas fa-history"></i>
+                  <p>
+                    Historial SUNEDU
+                  </p>
+                </a>
+              </li>
               <li class="header text-center" style="color:#FFFFFF; background-color:#023D77; border-radius: 10px;">
                 <b>REPORTES Y AUDITORIAS</b>
               </li>
@@ -712,6 +720,14 @@ scratch. This page gets rid of all links and provides the needed markup only.
                   <i class="nav-icon fas fa-archive"></i>
                   <p>
                     Buzón Digital
+                  </p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="#" onclick="cargar_contenido('contenido_principal','historial_sunedu/view_historial_sunedu.php')" class="nav-link">
+                  <i class="nav-icon fas fa-history"></i>
+                  <p>
+                    Historial SUNEDU
                   </p>
                 </a>
               </li>
@@ -1298,6 +1314,7 @@ scratch. This page gets rid of all links and provides the needed markup only.
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script src="../js/datos_tramite.js?rev=<?php echo time(); ?>"></script>
+<script src="../js/historial_sunedu_buscar.js?rev=<?php echo time(); ?>"></script>
 <script src="../js/console_registro_general_bachiller.js?rev=<?php echo time(); ?>"></script>
 <script src="../js/console_registro_general_posgrado.js?rev=<?php echo time(); ?>"></script>
 <script src="../js/console_empresa.js?rev=<?php echo time(); ?>"></script>

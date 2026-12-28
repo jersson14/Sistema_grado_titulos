@@ -1,5 +1,5 @@
-# Bloquea la descarga directa de logs, volcados SQL y archivos de entorno
-<FilesMatch "\.(log|sql|env|bak)$">
+# Bloquea la descarga directa de logs, volcados SQL, archivos de entorno y hojas de cálculo (el historial SUNEDU tiene datos personales)
+<FilesMatch "\.(log|sql|env|bak|xlsx|xls|csv)$">
     <IfModule mod_authz_core.c>
         Require all denied
     </IfModule>

@@ -22,3 +22,22 @@ Notas:
 - Los scripts se generaron desde la copia local de la base. Recrean los procedimientos con el contenido de esa copia, así que, si en producción se cambió algún procedimiento a mano después de exportarla, ese cambio se perdería. Compara antes si tienes dudas.
 - Se quitó el `DEFINER` de los procedimientos: se crean con el usuario que ejecuta el script, que es lo que permite un hosting compartido.
 - `*.sql` está en `.gitignore`. Para guardar estos archivos en el repositorio hay que agregarlos con `git add -f migraciones/`.
+
+## 2026-12-24 · Historial SUNEDU
+
+Crea la tabla `historial_sunedu` con **todos** los registros enviados a SUNEDU (43 198, de 1992 a 2026, datos ya limpios) a partir de `historial_final.xlsx`. La usan el módulo **Historial SUNEDU** y el botón **BACHILLER** del registro de Título.
+
+**Estos archivos no están en el repositorio** porque tienen datos personales: cópialos desde la PC donde se generaron y no los subas a GitHub.
+
+| Orden | Archivo | Qué hace |
+|---|---|---|
+| 1 | `2026-12-24_historial_sunedu_01_tabla.sql` | Crea la tabla, o la ajusta si ya existía de la versión anterior. |
+| 2 a 19 | `2026-12-24_historial_sunedu_02_datos.sql` … `_19_datos.sql` | Cargan los datos, hasta 1,4 MB cada uno. Ejecútalos en orden. |
+
+- Si ya habías corrido la versión anterior (solo desde 2019), corre igual todos: no se duplica nada y se conservan los diplomas subidos.
+- Cada archivo de datos se puede volver a ejecutar: actualiza los registros existentes.
+- Cada `INSERT` lleva 100 registros, para que entre en un `max_allowed_packet` de 1 MB.
+- Al terminar, `SELECT COUNT(*) FROM historial_sunedu;` debe dar **43198**.
+- 165 registros del Excel venían sin ID de SUNEDU y con las columnas corridas: se reacomodaron y su ID es `SN-` + número de diploma.
+- `2026-12-24_historial_sunedu_informe_limpieza.txt` resume qué se corrigió. Los scripts que lo generan están en `historial_sunedu_herramientas/`.
+- Los diplomas que se suban se guardan en `controller/historial_sunedu/documentos/`. Esa carpeta tampoco va al repositorio: el sistema la crea con un `.htaccess` que impide abrir los PDF sin sesión.

@@ -65,14 +65,14 @@ var HistorialSuneduBuscar = (function () {
       ["#txt_fecha_egres", registro.fecha_egreso, "Fecha de egreso"],
       // Algunos registros antiguos traen 0 créditos: se toma como dato vacío
       ["#txt_nro_credi_reg", registro.numero_creditos > 0 ? registro.numero_creditos : "", "Número de créditos"],
-      ["#txt_fecha_inicio_tra_reg", registro.fecha_inicio_tramite, "Fecha de inicio del trámite"],
+      // La fecha de inicio del trámite no se trae: el trámite del título es nuevo y se llena a mano
       // Procedencias: solo cuando el bachiller o la institución de origen no son la UTEA
       ["#txt_proceden_bachi", esUtea(registro.procedencia_bachiller) ? "" : registro.procedencia_bachiller, "Procedencia de bachiller"],
       ["#txt_procedeni_insti_ori", registro.procedencia_institucion_origen, "Procedencia de institución de origen"],
       ["#txt_proceden_titu_ori", registro.procedencia_titulo_pedagogico, "Procedencia del título pedagógico"],
     ];
-    // Los 4 datos del trámite: si el historial no los tiene, se avisa
-    var DEL_TRAMITE = ["Fecha de matrícula", "Fecha de egreso", "Número de créditos", "Fecha de inicio del trámite"];
+    // Datos del trámite: si el historial no los tiene, se avisa
+    var DEL_TRAMITE = ["Fecha de matrícula", "Fecha de egreso", "Número de créditos"];
     var llenados = [];
     var distintos = [];
     var faltantes = [];
@@ -130,14 +130,10 @@ var HistorialSuneduBuscar = (function () {
       html += resultado.llenados.length
         ? "<div style='margin-left:15px'>Campos completados con el historial: " + resultado.llenados.join(", ") + ".</div>"
         : "<div style='margin-left:15px'>No había campos vacíos que completar con el historial.</div>";
-      if (resultado.llenados.indexOf("Fecha de inicio del trámite") !== -1 && resultado.grado !== "TITULO") {
-        html += "<div style='margin-left:15px;color:#b45309'>La fecha de inicio del trámite viene del trámite de " +
-          nombreGrado(resultado.grado) + ": revisa que corresponda al trámite del título.</div>";
-      }
       if (resultado.faltantes.length) {
         html += "<div style='margin-left:15px;color:#b91c1c'><b>El historial SUNEDU no tiene:</b> " + resultado.faltantes.join(", ") +
-          ". Complétalos a mano.<br><small>SUNEDU registra la matrícula y el egreso desde 2016, los créditos desde 2017-2018" +
-          " y la fecha de inicio del trámite desde 2020; los registros anteriores no los traen.</small></div>";
+          ". Complétalos a mano.<br><small>SUNEDU registra la matrícula y el egreso desde 2016, los créditos desde 2017-2018;" +
+          " los registros anteriores no los traen.</small></div>";
       }
       if (resultado.sinEscuela) {
         html += "<div style='margin-left:15px;color:#b91c1c'><b>Escuela:</b> el programa del historial (" + escapar(resultado.sinEscuela) +
